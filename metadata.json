@@ -1,0 +1,7 @@
+{
+  "name": "Simulador FPV Portfolio 3D",
+  "description": "Simulador realista de dron FPV en navegador con físicas Rapier3D y presentación interactiva de portafolio profesional.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
