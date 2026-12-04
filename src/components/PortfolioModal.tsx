@@ -2,15 +2,25 @@ import React from 'react';
 import { X, ExternalLink, Github, Linkedin, Mail, CheckCircle2, ChevronRight, ChevronLeft, Award, Briefcase, Cpu, User, FolderGit2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { PORTFOLIO_SECTIONS, PortfolioSection } from '../data/portfolioData';
+import { CIRCUIT_GATES } from '../physics/trackCircuit';
 
 interface PortfolioModalProps {
   isOpen: boolean;
   onClose: () => void;
   activeGateIndex: number;
   onSelectSection: (index: number) => void;
+  lapsCompleted?: number;
+  lastLapTime?: number | null;
 }
 
-export function PortfolioModal({ isOpen, onClose, activeGateIndex, onSelectSection }: PortfolioModalProps) {
+export function PortfolioModal({
+  isOpen,
+  onClose,
+  activeGateIndex,
+  onSelectSection,
+  lapsCompleted = 0,
+  lastLapTime = null,
+}: PortfolioModalProps) {
   const [currentIndex, setCurrentIndex] = React.useState(activeGateIndex);
 
   React.useEffect(() => {
@@ -53,7 +63,12 @@ export function PortfolioModal({ isOpen, onClose, activeGateIndex, onSelectSecti
   };
 
   return (
-    <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-fadeIn">
+    <div
+      className="fixed inset-0 bg-slate-950/85 flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={section.title}
+    >
       <div className="bg-gray-900 border border-cyan-500/40 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl flex flex-col">
         {/* Header */}
         <div className="p-6 border-b border-gray-800 flex justify-between items-center bg-gray-950/60 sticky top-0 z-10">
@@ -62,14 +77,23 @@ export function PortfolioModal({ isOpen, onClose, activeGateIndex, onSelectSecti
               {getIcon(section.iconName)}
             </div>
             <div>
-              <span className="text-xs font-mono uppercase text-cyan-400 tracking-wider font-bold px-2 py-0.5 bg-cyan-950/80 rounded border border-cyan-500/30">
-                {section.badge}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono uppercase text-cyan-400 tracking-wider font-bold px-2 py-0.5 bg-cyan-950/80 rounded border border-cyan-500/30">
+                  {section.badge}
+                </span>
+                {CIRCUIT_GATES[currentIndex] && (
+                  <span className="text-xs font-mono text-emerald-300/90">
+                    {CIRCUIT_GATES[currentIndex].zoneName}
+                  </span>
+                )}
+              </div>
               <h2 className="text-2xl font-bold text-white mt-1">{section.title}</h2>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Cerrar portafolio"
             className="p-2 hover:bg-gray-800 rounded-xl text-gray-400 hover:text-white transition cursor-pointer"
           >
             <X className="w-6 h-6" />
@@ -78,6 +102,18 @@ export function PortfolioModal({ isOpen, onClose, activeGateIndex, onSelectSecti
 
         {/* Content Body */}
         <div className="p-6 md:p-8 space-y-6 flex-1">
+          {lapsCompleted > 0 && currentIndex === PORTFOLIO_SECTIONS.length - 1 && (
+            <div className="bg-emerald-950/60 border border-emerald-500/40 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+              <span className="text-sm font-semibold text-emerald-300">
+                Circuito completado ({lapsCompleted} {lapsCompleted === 1 ? 'vuelta' : 'vueltas'})
+              </span>
+              {lastLapTime !== null && (
+                <span className="text-xs font-mono text-emerald-200 tabular-nums">
+                  Última vuelta: {lastLapTime.toFixed(1)}s
+                </span>
+              )}
+            </div>
+          )}
           <div>
             <h3 className="text-lg font-semibold text-cyan-300 mb-2">{section.subtitle}</h3>
             <p className="text-gray-300 leading-relaxed text-base">{section.description}</p>
@@ -150,24 +186,35 @@ export function PortfolioModal({ isOpen, onClose, activeGateIndex, onSelectSecti
         {/* Footer Navigation */}
         <div className="p-6 border-t border-gray-800 bg-gray-950/60 flex items-center justify-between">
           <button
+            type="button"
             onClick={handlePrev}
+            aria-label="Sección anterior"
             className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-xl font-medium transition flex items-center gap-2 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" /> Anterior
           </button>
-          
+
           <div className="flex gap-2">
-            {PORTFOLIO_SECTIONS.map((_, idx) => (
+            {PORTFOLIO_SECTIONS.map((sec, idx) => (
               <button
-                key={idx}
-                onClick={() => { setCurrentIndex(idx); onSelectSection(idx); }}
-                className={`w-3 h-3 rounded-full transition ${currentIndex === idx ? 'bg-cyan-400 scale-125' : 'bg-gray-700 hover:bg-gray-600'}`}
+                key={sec.id}
+                type="button"
+                onClick={() => {
+                  setCurrentIndex(idx);
+                  onSelectSection(idx);
+                }}
+                aria-label={`Ir a ${sec.title}`}
+                className={`w-3 h-3 rounded-full transition cursor-pointer ${
+                  currentIndex === idx ? 'bg-cyan-400 scale-125' : 'bg-gray-700 hover:bg-gray-600'
+                }`}
               />
             ))}
           </div>
 
           <button
+            type="button"
             onClick={handleNext}
+            aria-label="Siguiente sección"
             className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl font-medium transition flex items-center gap-2 cursor-pointer"
           >
             Siguiente <ChevronRight className="w-4 h-4" />

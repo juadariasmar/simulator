@@ -120,10 +120,10 @@ export const PORTFOLIO_SECTIONS: PortfolioSection[] = [
       'Disponible para proyectos freelance, consultoría en 3D/WebGL y posiciones de liderazgo técnico.',
     ],
     contactInfo: {
-      email: 'contacto@ejemplo-portfolio.dev',
+      email: 'juadariasmar@gmail.com',
       github: 'https://github.com/juadariasmar',
       linkedin: 'https://linkedin.com/in/juadariasmar',
-      twitter: 'https://twitter.com/fpv_dev'
+      twitter: 'https://twitter.com/juadariasmar'
     }
   }
 ];
